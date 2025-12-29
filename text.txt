@@ -1,0 +1,257 @@
+Wowza games
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Abandoned Hospital</title>
+<style>
+  body {
+    background-color: #0b0b0b;
+    color: #e6e6e6;
+    font-family: "Georgia", serif;
+    padding: 20px;
+  }
+  #game {
+    max-width: 850px;
+    margin: auto;
+  }
+  #output {
+    white-space: pre-wrap;
+    margin-bottom: 20px;
+  }
+  input {
+    width: 100%;
+    padding: 12px;
+    background: #111;
+    color: #fff;
+    border: 1px solid #444;
+    font-size: 16px;
+  }
+</style>
+</head>
+
+<body>
+<div id="game">
+  <div id="output"></div>
+  <input id="input" placeholder="Type what you do or say..." autofocus>
+</div>
+
+<script>
+let state = {
+  trust: 0,
+  romance: 0,
+  hospital: 0,
+  scene: "start",
+  chased: false
+};
+
+const output = document.getElementById("output");
+const input = document.getElementById("input");
+
+function print(text) {
+  output.innerText += text + "\n\n";
+  output.scrollTop = output.scrollHeight;
+}
+
+print(
+`Cold tile presses against your cheek.
+
+The abandoned hospital hums—awake, aware.
+
+You sit up. The hallway stretches endlessly.
+Behind you, a stairwell door creaks.
+
+Footsteps rush closer.
+
+A man your age skids into the flickering light, gripping a bent IV stand.
+
+"Don't move," he says. "Are you one of them?"`
+);
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    handleInput(input.value.toLowerCase());
+    input.value = "";
+  }
+});
+
+function handleInput(text) {
+  print("> " + text);
+
+  if (state.scene === "start") {
+    if (text.includes("calm") || text.includes("not") || text.includes("okay")) {
+      state.trust++;
+      print(
+`He studies you, then lowers the IV stand slightly.
+
+"...You don't sound like one of them."
+
+The lights soften.`
+      );
+    } else {
+      state.hospital++;
+      print(
+`The lights flicker harder.
+
+He keeps his weapon raised.`
+      );
+    }
+
+    state.scene = "hallway";
+    print(`"Name?" he asks quietly.`);
+    return;
+  }
+
+  if (state.scene === "hallway") {
+    if (text.includes("born") || text.includes("here")) {
+      state.trust += 2;
+      print(
+`His breath catches.
+
+"...So this place knows you."
+
+The hospital goes unnervingly still.`
+      );
+    }
+
+    if (text.includes("protect") || text.includes("stay")) {
+      state.trust++;
+      state.romance++;
+      print(
+`He steps closer without realizing it.
+
+"...Guess I'm not alone anymore."`
+      );
+    }
+
+    if (state.trust >= 3) {
+      state.scene = "monster";
+      print(
+`A shadow detaches from the ceiling.
+
+It crawls toward him.
+
+Too fast. Too wrong.
+
+What do you do?`
+      );
+    }
+    return;
+  }
+
+  if (state.scene === "monster") {
+    if (text.includes("stand") || text.includes("threaten") || text.includes("bite")) {
+      state.trust++;
+      print(
+`The creature recoils, confused.
+
+It wasn't expecting defiance.
+
+The hospital growls.`
+      );
+    } else {
+      state.hospital++;
+      print(
+`The creature lunges closer.
+
+The hospital feeds on hesitation.`
+      );
+    }
+
+    state.scene = "chase";
+    state.chased = true;
+    print(
+`Alarms blare.
+
+"RUN!" he shouts.
+
+The hallway stretches.
+
+Type FAST to run.`
+    );
+    return;
+  }
+
+  if (state.scene === "chase") {
+    if (text.includes("fast") || text.includes("run")) {
+      print(
+`You grab his hand and sprint.
+
+Doors slam shut behind you.
+
+The monster screams in frustration.`
+      );
+      state.scene = "safe";
+    } else {
+      state.hospital++;
+      print(
+`You hesitate.
+
+Something grabs at the air behind you.
+
+Move—NOW.`
+      );
+      return;
+    }
+  }
+
+  if (state.scene === "safe") {
+    print(
+`You burst into a stairwell.
+
+Silence crashes down.
+
+For the first time, the hospital sounds tired.`
+    );
+
+    if (state.trust >= 4) {
+      state.scene = "kiss";
+      print(
+`He turns to you, breathless.
+
+"...You saved me."
+
+He's close.
+
+Very close.
+
+What do you do?`
+      );
+    }
+    return;
+  }
+
+  if (state.scene === "kiss") {
+    if (text.includes("kiss")) {
+      state.romance += 2;
+      print(
+`You kiss him—quick, impulsive, real.
+
+The hospital SHUDDERS.
+
+Lights flicker and stabilize.
+
+"You know," he murmurs,
+"...that might've just made it angry."`
+      );
+    } else {
+      print(
+`He stays close anyway.
+
+Not pushing. Not leaving.`
+      );
+    }
+
+    print(
+`For now, you are safe.
+
+The hospital is watching.
+
+But it's losing control.`
+    );
+    state.scene = "end";
+  }
+}
+</script>
+</body>
+</html>
